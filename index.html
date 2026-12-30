@@ -1,29 +1,36 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1437"><title>SIDamping PPG</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
-</head><body>
-<div id="login"><form class="card" onsubmit="masuk(event)"><span class="logo"><i data-lucide="graduation-cap"></i></span><h2>SIDAMPING</h2><p>Sistem Informasi Pendampingan PPG Guru Tertentu</p>
-<label>Username<input id="u" required autocomplete="username"></label>
-<label>Password<span class="sandi"><input id="p" type="password" required autocomplete="current-password"><button type="button" aria-label="Lihat password" onclick="p.type=p.type==='password'?'text':'password'"><i data-lucide="eye"></i></button></span></label>
-<button class="btn">Masuk</button></form></div>
-<div id="app" hidden>
-<aside id="side"><div class="merek"><span class="logo"><i data-lucide="graduation-cap"></i></span><div><b>SIDAMPING</b><small>PPG Guru Tertentu</small></div></div><nav id="nav"></nav>
-<div class="kutipan"><i data-lucide="trophy"></i><p>"Pendidikan adalah kunci kesuksesan. Terus belajar, terus bertumbuh!"</p></div>
-<button onclick="keluar()"><i data-lucide="log-out"></i>Keluar</button></aside>
-<main><header><button class="btn menu" aria-label="Menu" onclick="side.classList.toggle('buka')"><i data-lucide="menu"></i></button>
-<div class="judul"><h1>PENDAMPINGAN PPG GURU TERTENTU - MSI</h1></div>
-<select id="fk" aria-label="Kelompok" onchange="hal=1;render()"></select>
-<select id="fang" aria-label="Angkatan" onchange="hal=1;render()"></select>
-<button class="btn ungu" onclick="print()"><i data-lucide="printer"></i>Cetak</button><div id="siapa"></div></header>
-<div id="isi"></div><footer id="kaki"></footer></main></div>
-<dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script>ic()</script>
-</body></html>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1437"><title>SIDamping PPG</title>
+    <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+    </head><body>
+    <div id="login">
+    <nav class="lp-nav"><b><i data-lucide="graduation-cap"></i>SIDamping</b><a href="#tahapan">Tahapan</a><a href="#peran">Peran</a></nav>
+    <section class="lp-hero"><div><h1>Pendampingan PPG dalam satu tempat</h1><p>Pantau progres Guru Tertentu per kelompok, dari lapor diri sampai UTBK.</p></div>
+    <form id="masukForm" class="card" onsubmit="masuk(event)"><span class="logo"><i data-lucide="graduation-cap"></i></span><h2>Masuk ke akun</h2><p>Untuk Admin dan Pendamping</p>
+    <label>Username<input id="u" required autocomplete="username"></label>
+    <label>Password<span class="sandi"><input id="p" type="password" required autocomplete="current-password"><button type="button" aria-label="Lihat password" onclick="p.type=p.type==='password'?'text':'password'"><i data-lucide="eye"></i></button></span></label>
+    <button class="btn">Masuk</button></form></section>
+    <section class="lp-panel" id="tahapan"><h2>Tahapan yang dipantau</h2><div class="lp-grid"><article><i data-lucide="clipboard-check"></i><h3>1. Lapor diri</h3><p>Status dan tautan bukti tiap peserta.</p></article><article><i data-lucide="book-open"></i><h3>2. Modul 1-3</h3><p>Jurnal dan validasi setiap modul.</p></article><article><i data-lucide="list-checks"></i><h3>3. UKPPPG</h3><p>Pendaftaran dan penerbitan NIM.</p></article><article><i data-lucide="file-up"></i><h3>4. UKin</h3><p>Perangkat, video, dan bukti unggah.</p></article><article><i data-lucide="monitor-check"></i><h3>5. UTBK</h3><p>Lokasi, jadwal, dan pengawas.</p></article></div></section>
+    <section class="lp-panel" id="peran"><h2>Siapa yang memakai</h2><div class="lp-grid dua"><article><i data-lucide="shield-check"></i><h3>Admin</h3><p>Melihat semua kelompok, mengelola akun, dan mengimpor peserta.</p></article><article><i data-lucide="users"></i><h3>Pendamping</h3><p>Memperbarui progres peserta di kelompoknya sendiri.</p></article></div></section>
+    <footer class="lp-foot"><b>SIDamping</b><span>Pendampingan PPG Guru Tertentu, MSI</span></footer>
+    </div>
+    <div id="app" hidden>
+    <aside id="side"><div class="merek"><span class="logo"><i data-lucide="graduation-cap"></i></span><div><b>SIDAMPING</b><small>PPG Guru Tertentu</small></div></div><nav id="nav"></nav>
+    <div class="kutipan"><i data-lucide="trophy"></i><p>"Pendidikan adalah kunci kesuksesan. Terus belajar, terus bertumbuh!"</p></div>
+    <button onclick="keluar()"><i data-lucide="log-out"></i>Keluar</button></aside>
+    <main><header><button class="btn menu" aria-label="Menu" onclick="side.classList.toggle('buka')"><i data-lucide="menu"></i></button>
+    <div class="judul"><h1>PENDAMPINGAN PPG GURU TERTENTU - MSI</h1></div>
+    <select id="fk" aria-label="Kelompok" onchange="hal=1;render()"></select>
+    <select id="fang" aria-label="Angkatan" onchange="hal=1;render()"></select>
+    <button class="btn ungu" onclick="print()"><i data-lucide="printer"></i>Cetak</button><div id="siapa"></div></header>
+    <div id="isi"></div><footer id="kaki"></footer></main></div>
+    <dialog id="dlg"></dialog><div id="toast" role="status"></div>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>ic()</script>
+    </body></html>

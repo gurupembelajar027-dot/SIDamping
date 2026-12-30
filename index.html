@@ -1,36 +1,444 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1437"><title>SIDamping PPG</title>
-    <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
-    </head><body>
-    <div id="login">
-    <nav class="lp-nav"><b><i data-lucide="graduation-cap"></i>SIDamping</b><a href="#tahapan">Tahapan</a><a href="#peran">Peran</a></nav>
-    <section class="lp-hero"><div><h1>Pendampingan PPG dalam satu tempat</h1><p>Pantau progres Guru Tertentu per kelompok, dari lapor diri sampai UTBK.</p></div>
-    <form id="masukForm" class="card" onsubmit="masuk(event)"><span class="logo"><i data-lucide="graduation-cap"></i></span><h2>Masuk ke akun</h2><p>Untuk Admin dan Pendamping</p>
-    <label>Username<input id="u" required autocomplete="username"></label>
-    <label>Password<span class="sandi"><input id="p" type="password" required autocomplete="current-password"><button type="button" aria-label="Lihat password" onclick="p.type=p.type==='password'?'text':'password'"><i data-lucide="eye"></i></button></span></label>
-    <button class="btn">Masuk</button></form></section>
-    <section class="lp-panel" id="tahapan"><h2>Tahapan yang dipantau</h2><div class="lp-grid"><article><i data-lucide="clipboard-check"></i><h3>1. Lapor diri</h3><p>Status dan tautan bukti tiap peserta.</p></article><article><i data-lucide="book-open"></i><h3>2. Modul 1-3</h3><p>Jurnal dan validasi setiap modul.</p></article><article><i data-lucide="list-checks"></i><h3>3. UKPPPG</h3><p>Pendaftaran dan penerbitan NIM.</p></article><article><i data-lucide="file-up"></i><h3>4. UKin</h3><p>Perangkat, video, dan bukti unggah.</p></article><article><i data-lucide="monitor-check"></i><h3>5. UTBK</h3><p>Lokasi, jadwal, dan pengawas.</p></article></div></section>
-    <section class="lp-panel" id="peran"><h2>Siapa yang memakai</h2><div class="lp-grid dua"><article><i data-lucide="shield-check"></i><h3>Admin</h3><p>Melihat semua kelompok, mengelola akun, dan mengimpor peserta.</p></article><article><i data-lucide="users"></i><h3>Pendamping</h3><p>Memperbarui progres peserta di kelompoknya sendiri.</p></article></div></section>
-    <footer class="lp-foot"><b>SIDamping</b><span>Pendampingan PPG Guru Tertentu, MSI</span></footer>
+<!DOCTYPE html><html lang="id"><head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>SIDamping PPG Guru Tertentu — Pendampingan PPG</title>
+    <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#141416">
+    <!-- Tailwind CSS v3 CDN with forms and container-queries plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration -->
+    <script data-purpose="tailwind-config">
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+                display: ['Plus Jakarta Sans', 'sans-serif'],
+              },
+              colors: {
+                brand: {
+                  purple: '#8b5cf6',
+                  blue: '#60a5fa',
+                  dark: '#141416',
+                  surface: '#f8f9fb',
+                }
+              }
+            }
+          }
+        }
+      </script>
+    <!-- Custom Typography & Gradient Styles -->
+    <style data-purpose="typography-and-gradients">
+        .text-gradient-accent {
+          background: linear-gradient(135deg, #c4b5fd 0%, #93c5fd 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+      </style>
+    <!-- Glassmorphism & Card Effects -->
+    <style data-purpose="glassmorphism">
+        .glass-nav {
+          background: rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .glass-card {
+          background: rgba(20, 20, 24, 0.45);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .glass-pill {
+          background: rgba(255, 255, 255, 0.12);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+      </style>
+    </head>
+    <body class="bg-[#e6e7eb] text-gray-900 font-sans antialiased selection:bg-violet-200 selection:text-violet-900">
+    <!-- Main Page Wrapper -->
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- BEGIN: HeroSection -->
+    <section class="relative rounded-[28px] overflow-hidden min-h-[560px] flex flex-col justify-between p-6 md:p-10 shadow-xl bg-[#18181b]" data-purpose="hero-section">
+    <!-- Hero Background Image with Dark Overlay -->
+    <img alt="Modern creative studio workspace with laptop and coffee mug" class="absolute inset-0 w-full h-full object-cover object-center opacity-70" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjjtdxRY0DDzIQ5yIAtKMl-DSV3mw-EtRigCeBOxLTv6kwxhpnII3dtoDrhRm3XkicyoewClsKpyX-hhoIZjmnR4XrgbIp1XengPgAimvvmYH6stjnCeMhQBhuFi0RRja9WhmmQalzFNQM_mN0ssqNLusILk5aGjgQFlr2XvXieWki_GDVS2-DjIaLrgmrPgz_rycDBUkMMrzcj9aXZYbovqFOHsy9al8qIjsc_y0">
+    <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30"></div>
+    <!-- BEGIN: TopNavigation -->
+    <header class="relative z-20 flex items-center justify-between gap-4" data-purpose="top-navigation">
+    <!-- Brand Logo -->
+    <a class="flex items-center gap-2.5 text-white group" href="#">
+    <img alt="Logo Yayasan Masyarakat SM-3T Institute (MSI)" class="h-9 w-9 rounded-full object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAddLmfN2RBrNx3tpGwB7GoTSNp8G310JKvC_NRvfmR-gRgUfJyvK5cte4PogiOudScigLg_vKJMMX1BM5Mne4T-YWO1DSuKIjl9HMP5eNfvgkX9VS3NT6CQjd08-m5UJo45SimQWs3F9feP2SaGF7F-YcCxXQHpaGIc3_PAmGzK9W3EMQmul81-M9l5day5B8tUKQd3QLCNqfjsfnyCwB3HbMQH8oqQphvQ5jguFyaBN8kMT9TNezA">
+    <div class="flex flex-col"><span class="font-display font-bold text-sm sm:text-base tracking-tight leading-tight text-white">Yayasan Masyarakat SM-3T Institute (MSI)</span><span class="text-xs text-gray-300 font-medium leading-tight">SIDamping PPG Guru Tertentu</span></div>
+    </a>
+    <!-- Centered Glassmorphic Pill Navigation -->
+    <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1 glass-nav rounded-full p-1.5 shadow-sm">
+    <a class="px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-medium transition" href="#">Beranda</a>
+    <a class="px-4 py-1.5 rounded-full text-gray-900 hover:bg-white/30 text-xs font-medium transition" href="#services">Layanan</a>
+    <a class="px-4 py-1.5 rounded-full text-gray-900 hover:bg-white/30 text-xs font-medium transition" href="#portfolio">Program</a>
+    <a class="px-4 py-1.5 rounded-full text-gray-900 hover:bg-white/30 text-xs font-medium transition" href="#blog">Artikel</a>
+    <a class="px-4 py-1.5 rounded-full text-gray-900 hover:bg-white/30 text-xs font-medium transition" href="#contact">Kontak</a>
+    </nav>
+    <!-- Search Button -->
+    <a class="px-5 py-2.5 rounded-full bg-white text-gray-900 text-xs font-semibold shadow-sm" href="app.html">Masuk</a>
+    </header>
+    <!-- END: TopNavigation -->
+    <!-- Hero Main Content & Floating Stats -->
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mt-12 mb-4">
+    <!-- Left Column: Headline & CTAs -->
+    <div class="lg:col-span-7 space-y-5">
+    <!-- Studio Badge -->
+    <div class="inline-flex items-center gap-2 glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-white">
+    <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                Pendampingan PPG
+              </div>
+    <!-- Main Headline -->
+    <h1 class="font-display font-extrabold text-5xl sm:text-6xl md:text-[64px] leading-[1.05] tracking-tight text-white">
+                Wujudkan <br>
+    <span class="text-gradient-accent">Sertifikasi</span>
+    </h1>
+    <!-- Subheadline -->
+    <p class="text-gray-200 text-sm sm:text-base max-w-md leading-relaxed">
+                Kami mendampingi guru tertentu dalam mempersiapkan diri menghadapi PPG melalui bimbingan terstruktur, latihan soal, dan penyusunan perangkat pembelajaran.
+              </p>
+    <!-- Dual CTA Buttons -->
+    <div class="flex flex-wrap items-center gap-4 pt-2">
+    <a class="inline-flex items-center gap-2 bg-white text-gray-900 font-semibold text-xs sm:text-sm px-6 py-3 rounded-full shadow-md hover:bg-gray-100 transition" href="app.html">
+                  Masuk Aplikasi
+                  <span aria-hidden="true">→</span>
+    </a>
+    <button class="inline-flex items-center gap-2.5 text-white text-xs sm:text-sm font-medium hover:text-violet-200 transition" type="button" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">
+    <span class="w-9 h-9 rounded-full glass-pill flex items-center justify-center">
+    <svg class="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
+    <path d="M8 5v14l11-7z"></path>
+    </svg>
+    </span>
+                  Lihat Panduan
+                </button>
     </div>
-    <div id="app" hidden>
-    <aside id="side"><div class="merek"><span class="logo"><i data-lucide="graduation-cap"></i></span><div><b>SIDAMPING</b><small>PPG Guru Tertentu</small></div></div><nav id="nav"></nav>
-    <div class="kutipan"><i data-lucide="trophy"></i><p>"Pendidikan adalah kunci kesuksesan. Terus belajar, terus bertumbuh!"</p></div>
-    <button onclick="keluar()"><i data-lucide="log-out"></i>Keluar</button></aside>
-    <main><header><button class="btn menu" aria-label="Menu" onclick="side.classList.toggle('buka')"><i data-lucide="menu"></i></button>
-    <div class="judul"><h1>PENDAMPINGAN PPG GURU TERTENTU - MSI</h1></div>
-    <select id="fk" aria-label="Kelompok" onchange="hal=1;render()"></select>
-    <select id="fang" aria-label="Angkatan" onchange="hal=1;render()"></select>
-    <button class="btn ungu" onclick="print()"><i data-lucide="printer"></i>Cetak</button><div id="siapa"></div></header>
-    <div id="isi"></div><footer id="kaki"></footer></main></div>
-    <dialog id="dlg"></dialog><div id="toast" role="status"></div>
-    <script src="config.js"></script>
-    <script src="app.js"></script>
-    <script>ic()</script>
+    </div>
+    </div>
+    <!-- Bottom Scroll Indicator -->
+    <div class="relative z-10 flex justify-center mt-2">
+    <div class="w-5 h-8 rounded-full border border-white/40 flex justify-center p-1">
+    <div class="w-1 h-2 bg-white rounded-full animate-bounce"></div>
+    </div>
+    </div>
+    </section>
+    <!-- END: HeroSection -->
+    <!-- BEGIN: AboutSection -->
+    <section class="bg-[#f8f9fb] rounded-[28px] p-6 sm:p-10 shadow-sm" data-purpose="about-section" id="about">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <!-- Left Column: Copy & CTA -->
+    <div class="lg:col-span-4 space-y-4">
+    <div class="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-medium text-gray-700 shadow-sm">
+    <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                Tentang Kami
+              </div>
+    <h2 class="font-display font-bold text-3xl sm:text-[34px] leading-tight text-gray-900">
+                Mendampingi Guru Menuju Profesionalisme
+              </h2>
+    <p class="text-gray-600 text-xs sm:text-sm leading-relaxed">SIDamping PPG Guru Tertentu adalah platform pendampingan belajar yang berfokus membantu guru tertentu lulus UKPPPG dengan percaya diri melalui materi terarah dan bimbingan mentor.</p>
+    <div class="pt-2">
+    <a class="inline-flex items-center gap-2 bg-gray-900 text-white text-xs font-semibold px-5 py-2.5 rounded-full hover:bg-gray-800 transition" href="#contact">
+                  Pelajari Lebih Lanjut
+                  <span aria-hidden="true">→</span>
+    </a>
+    </div>
+    </div>
+    <!-- Center Column: Architectural Photo -->
+    <div class="lg:col-span-4">
+    <div class="rounded-2xl overflow-hidden shadow-md aspect-[4/3] bg-gray-200">
+    <img alt="Guru berdiskusi dalam sesi pendampingan" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB44i7uxNGP5gW5N3hJpM1l-jXErFaRQFaRZmZIy1C2Hawiy7npxq0gnkzPjSfaIKHmbcBoa779663XK98PWHmp5-AFBNA72xrZAMJx9Wo0Hz4Vdup1k46kVKIOIvr0Xnbfv0tKQM6UJGxns0P_U_JUO3HDrKDdLIDHA0ycadWle4zwuQKTOi_yA0JU-36yAZtVzKnnuS8IwfoXyY5jrYTFnC20Pl8BELBgbsUOlPE">
+    </div>
+    </div>
+    <!-- Right Column: 3 Feature Highlights -->
+    <div class="lg:col-span-4 space-y-3">
+    <!-- Feature 1 -->
+    <div class="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm border border-gray-100">
+    <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-900 flex items-center justify-center shrink-0">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+    </svg>
+    </div>
+    <div>
+    <h3 class="font-semibold text-sm text-gray-900">Materi Terstruktur</h3>
+    <p class="text-xs text-gray-500">Sesuai Kisi-Kisi Terbaru</p>
+    </div>
+    </div>
+    <!-- Feature 2 -->
+    <div class="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm border border-gray-100">
+    <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-900 flex items-center justify-center shrink-0">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path d="M6 3h12l4 6-10 12L2 9l4-6z" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    </div>
+    <div>
+    <h3 class="font-semibold text-sm text-gray-900">Bimbingan Mentor</h3>
+    <p class="text-xs text-gray-500">Pendampingan Intensif</p>
+    </div>
+    </div>
+    <!-- Feature 3 -->
+    <div class="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm border border-gray-100">
+    <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-900 flex items-center justify-center shrink-0">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path d="M3 18v-6a9 9 0 0118 0v6" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    </div>
+    <div>
+    <h3 class="font-semibold text-sm text-gray-900">Akses Fleksibel</h3>
+    <p class="text-xs text-gray-500">Belajar Kapan Saja</p>
+    </div>
+    </div>
+    </div>
+    </div>
+    </section>
+    <!-- END: AboutSection -->
+    <!-- BEGIN: ServicesSection -->
+    <section class="bg-[#f8f9fb] rounded-[28px] p-6 sm:p-10 shadow-sm" data-purpose="services-section" id="services">
+    <!-- Section Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="space-y-3">
+    <div class="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-medium text-gray-700 shadow-sm">
+    <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                Layanan Kami
+              </div>
+    <h2 class="font-display font-bold text-3xl sm:text-[34px] text-gray-900">Apa yang Kami Tawarkan</h2>
+    </div>
+    <a class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 hover:text-violet-600 transition" href="#">
+              Jelajahi Semua Layanan <span aria-hidden="true">→</span>
+    </a>
+    </div>
+    <!-- 4-Column Services Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- Service Card 1: Bimbingan UKPPPG -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100">
+    <img alt="Bimbingan UKPPPG" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB44i7uxNGP5gW5N3hJpM1l-jXErFaRQFaRZmZIy1C2Hawiy7npxq0gnkzPjSfaIKHmbcBoa779663XK98PWHmp5-AFBNA72xrZAMJx9Wo0Hz4Vdup1k46kVKIOIvr0Xnbfv0tKQM6UJGxns0P_U_JUO3HDrKDdLIDHA0ycadWle4zwuQKTOi_yA0JU-36yAZtVzKnnuS8IwfoXyY5jrYTFnC20Pl8BELBgbsUOlPE">
+    </div>
+    <div class="px-2 pb-3">
+    <div class="w-10 h-10 -mt-5 relative z-10 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-gray-900 mb-3">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    </div>
+    <h3 class="font-display font-bold text-sm text-gray-900">Bimbingan UKPPPG</h3>
+    <p class="text-xs text-gray-500 mt-1">Pendalaman materi dan strategi lulus ujian.</p>
+    </div>
+    </article>
+    <!-- Service Card 2: Tryout & Simulasi -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100">
+    <img alt="Tryout &amp; Simulasi" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUn70Ylo2Ir53dT7HsoLUGOMaAST-gskoNqkUHLON9Z-4XbOe0pu77oOD8dNX5hUP8ixWy7eQzaY0LQHU_WbpSwAE4w39nXxhRNf3_ZZPMXoKNNyb6nXCvUNmsw4_rQ8epMLAOvdQ8mV_2VdG_rneU9R-dWrvI96kHbItsb1ftsjkoFgJV-ywjApGV-MVjKpDsUNnWpCxrjucW-6iCM7jJSOLjU_H3lgq__YPJ5qM">
+    </div>
+    <div class="px-2 pb-3">
+    <div class="w-10 h-10 -mt-5 relative z-10 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-gray-900 mb-3">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <rect height="20" rx="2" width="10" x="7" y="2"></rect>
+    <path d="M12 18h.01"></path>
+    </svg>
+    </div>
+    <h3 class="font-display font-bold text-sm text-gray-900">Tryout &amp; Simulasi</h3>
+    <p class="text-xs text-gray-500 mt-1">Latihan soal berbasis kisi-kisi resmi.</p>
+    </div>
+    </article>
+    <!-- Service Card 3: Perangkat Ajar -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100">
+    <img alt="Perangkat Ajar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6TUrACz_RCpQ6M-AIIiSP31xxkU_8v3x5ev_Flzx3qSZJ9q-iWf3z9SJzQxeSUdwBpG4ST-itdU74pCqISDgblosO5C66JiVollUgpjtBUHJqHxioJY8LAu-srn_pEt4TwiINYDSZmE6dxh92wjRzYi_xGeHzWj3dj1farnsfDYXIHC1a0dSDKC-m-i-TpxQKY5BJT3rsTAnLzXs265J0FhVELRz0XoGX-jtnyQE">
+    </div>
+    <div class="px-2 pb-3">
+    <div class="w-10 h-10 -mt-5 relative z-10 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-gray-900 mb-3">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <rect height="16" rx="2" width="16" x="4" y="4"></rect>
+    <path d="M9 9h6v6H9z"></path>
+    </svg>
+    </div>
+    <h3 class="font-display font-bold text-sm text-gray-900">Perangkat Ajar</h3>
+    <p class="text-xs text-gray-500 mt-1">Review modul ajar dan video pembelajaran.</p>
+    </div>
+    </article>
+    <!-- Service Card 4: Studi Kasus -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100">
+    <img alt="Studi Kasus" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbdaYfIq6W3d2WKBgDM9czaDt_PR3O9HB76udvSw7DxxxYP2LnfHvec-CIYZv446WRgmqq4oV2elP3rT0kGuymafSQOdD2MTIwQPLETNlv-X-N5qkVlVWoXO0HrdAeGB5Di51OppKK9D5NU0KnA0860-5uB_IdtEXsHjgt0idIP_1qSXrocuyB8MrWJe2iLq3_wHzifaMDVxCVDisEo-wVhTj97-yKVCSFjDqSxMo">
+    </div>
+    <div class="px-2 pb-3">
+    <div class="w-10 h-10 -mt-5 relative z-10 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center text-gray-900 mb-3">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <rect height="12" rx="2" width="14" x="2" y="6"></rect>
+    <path d="M22 8l-6 4 6 4V8z"></path>
+    </svg>
+    </div>
+    <h3 class="font-display font-bold text-sm text-gray-900">Studi Kasus</h3>
+    <p class="text-xs text-gray-500 mt-1">Panduan penulisan refleksi dan studi kasus.</p>
+    </div>
+    </article>
+    </div>
+    </section>
+    <!-- END: ServicesSection -->
+    <!-- BEGIN: PortfolioSection -->
+    <section class="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#2b2d42] via-[#3d405b] to-[#1d1e2c] p-8 sm:p-12 text-white shadow-lg" data-purpose="portfolio-section" id="portfolio">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <!-- Left Column: Copy & CTA -->
+    <div class="lg:col-span-5 space-y-4">
+    <div class="inline-flex items-center gap-2 glass-pill rounded-full px-3 py-1 text-xs font-medium text-white">
+    <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                Program Unggulan
+              </div>
+    <h2 class="font-display font-bold text-3xl sm:text-4xl leading-tight">
+                Program Pendampingan <br> Terbaik
+              </h2>
+    <p class="text-gray-300 text-xs sm:text-sm max-w-xs leading-relaxed">
+                Rangkaian program intensif yang dirancang khusus untuk membantu guru tertentu meraih sertifikat pendidik.
+              </p>
+    <div class="pt-2">
+    <a class="inline-flex items-center gap-2 bg-white text-gray-900 text-xs font-semibold px-5 py-2.5 rounded-full shadow-md hover:bg-gray-100 transition" href="#">
+                  Lihat Program <span aria-hidden="true">→</span>
+    </a>
+    </div>
+    </div>
+    <!-- Right Column: 3 Tilted App/Web Mockups -->
+    <div class="lg:col-span-7 flex items-center justify-center gap-4 sm:gap-6 py-4">
+    <!-- Mockup 1: GovPrep -->
+    <div class="w-36 sm:w-44 rounded-2xl overflow-hidden shadow-2xl border border-white/20 transform -rotate-6 translate-y-2 bg-[#0f172a]">
+    <img alt="GovPrep App Mockup" class="w-full h-auto object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPtO8ZGny8SyvLnHW_sU1ci9bRxyGb1p_A5FYOHVAaBfCMSrLOkO8ULMxznODmy4F-nHmQYwBRvUgy_wUoHylp7VoEXjNM7iTQduZysSGPh58atxcebTOZ1ouMtfUXjIQpLPxUX_1oHM67rDPO2lairGTNoOy4-_8pQS9FZJLIXfvgp7RctHvA1Bj1Kwi-jeqrBBde6CG2eUDywX0tUdbqb_4zcCI140VwFYSQqHk">
+    </div>
+    <!-- Mockup 2: Driving Zone -->
+    <div class="w-36 sm:w-44 rounded-2xl overflow-hidden shadow-2xl border border-white/25 transform -translate-y-2 z-10 bg-[#1e293b]">
+    <img alt="Driving Zone App Mockup" class="w-full h-auto object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh7FyfdvTB-M_hf1-ZnWZ-MBIzwks-FfUIvadpvN4vZjESKoZdaX0BU6gDUMt2fapeORTlLvVEacW52SPoOygGCQPv0elJnsUkJQNHkuXnGZiE4FH4Zd6ksZKPefXmzjGEYwLWSKW7oboMBCs9MPFlzWyufLhknzHp1Efu6y2VW4I9IpMH_Bx_-x8wOfRiUCvpCRZdsDa_yzOKVQe9meXL4PgJOMIFL-o6i0a7HJM">
+    </div>
+    <!-- Mockup 3: AgeMeta -->
+    <div class="w-36 sm:w-44 rounded-2xl overflow-hidden shadow-2xl border border-white/20 transform rotate-6 translate-y-2 bg-[#1e1b4b]">
+    <img alt="AgeMeta App Mockup" class="w-full h-auto object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1F06LaOdAthDRPebjUhos8sQRk0Wy3hH6dT4gcJFgCT-GmFgkiJZzgIb1llq9FcQRFh826j7LnvyjXdWGOBytS0O-yq8PPSZc2PbBjvBUCz_M-UJn0F8TW57Nu3d_mzABjImBMJMJH5C3JWefBgW_0rOCWxFi_LIPwy9Nl9szunj4q_7TcsxcJqKeoaYolnViOzAJ1vV5mE8xnQysrKNaZsyN3bCLtjpWpAVtJ9U">
+    </div>
+    </div>
+    </div>
+    </section>
+    <!-- END: PortfolioSection -->
+    
+    <!-- BEGIN: BlogSection -->
+    <section class="bg-[#f8f9fb] rounded-[28px] p-6 sm:p-10 shadow-sm" data-purpose="blog-section" id="blog">
+    <!-- Section Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="space-y-3">
+    <div class="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-medium text-gray-700 shadow-sm">
+    <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                Artikel Terbaru
+              </div>
+    <h2 class="font-display font-bold text-3xl sm:text-[34px] text-gray-900">
+                Baca Wawasan Terbaru Kami
+              </h2>
+    </div>
+    <a class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 hover:text-violet-600 transition" href="#">
+              Jelajahi Lebih Banyak <span aria-hidden="true">→</span>
+    </a>
+    </div>
+    <!-- 3-Column Blog Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Blog Post 1 -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100 mb-3">
+    <img alt="Strategi Jitu Menghadapi Uji Pengetahuan (UP) PPG Guru Tertentu" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUn70Ylo2Ir53dT7HsoLUGOMaAST-gskoNqkUHLON9Z-4XbOe0pu77oOD8dNX5hUP8ixWy7eQzaY0LQHU_WbpSwAE4w39nXxhRNf3_ZZPMXoKNNyb6nXCvUNmsw4_rQ8epMLAOvdQ8mV_2VdG_rneU9R-dWrvI96kHbItsb1ftsjkoFgJV-ywjApGV-MVjKpDsUNnWpCxrjucW-6iCM7jJSOLjU_H3lgq__YPJ5qM">
+    </div>
+    <div class="px-2 pb-2 space-y-2">
+    <h3 class="font-display font-bold text-sm text-gray-900 leading-snug">
+                  Strategi Jitu Menghadapi Uji Pengetahuan (UP) PPG Guru Tertentu
+                </h3>
+    
+    </div>
+    </article>
+    <!-- Blog Post 2 -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100 mb-3">
+    <img alt="Tips Menyusun Modul Ajar dan Video Praktik Pembelajaran yang Efektif" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAWFQ8YYxTfpj31oTExoaRyr3NFr_G2Ua9b5eLpHdgA9f6d-WlS3Rhrt9-pjsDJ041_QuJfHyq4s63hOlKREVwplNOM8D4lbfL0kQUPukyxJq67CUD9EX0G2Omnxy_bYWbc7kus0XYbGT3OdasmfEFqlWh0QoOG0RmGqr3Z6Ut8zaaPj2LG144dVfsOkNpTKHIdbIIgY6QSLLDwVpH9An6_JJnQqK8v-plpVIwtik">
+    </div>
+    <div class="px-2 pb-2 space-y-2">
+    <h3 class="font-display font-bold text-sm text-gray-900 leading-snug">
+                  Tips Menyusun Modul Ajar dan Video Praktik Pembelajaran yang Efektif
+                </h3>
+    
+    </div>
+    </article>
+    <!-- Blog Post 3 -->
+    <article class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition">
+    <div class="rounded-xl overflow-hidden aspect-[16/10] bg-gray-100 mb-3">
+    <img alt="Panduan Lengkap Penulisan Studi Kasus Reflektif untuk UKPPPG" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbdaYfIq6W3d2WKBgDM9czaDt_PR3O9HB76udvSw7DxxxYP2LnfHvec-CIYZv446WRgmqq4oV2elP3rT0kGuymafSQOdD2MTIwQPLETNlv-X-N5qkVlVWoXO0HrdAeGB5Di51OppKK9D5NU0KnA0860-5uB_IdtEXsHjgt0idIP_1qSXrocuyB8MrWJe2iLq3_wHzifaMDVxCVDisEo-wVhTj97-yKVCSFjDqSxMo">
+    </div>
+    <div class="px-2 pb-2 space-y-2">
+    <h3 class="font-display font-bold text-sm text-gray-900 leading-snug">
+                  Panduan Lengkap Penulisan Studi Kasus Reflektif untuk UKPPPG
+                </h3>
+    
+    </div>
+    </article>
+    </div>
+    </section>
+    <!-- END: BlogSection -->
+    <!-- BEGIN: Footer -->
+    <footer class="bg-[#141416] text-white rounded-[28px] p-8 sm:p-12 shadow-lg" data-purpose="site-footer" id="contact">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+    <!-- Brand Info -->
+    <div class="lg:col-span-4 space-y-3">
+    <div class="flex items-center gap-2.5">
+    <img alt="Logo Yayasan Masyarakat SM-3T Institute (MSI)" class="h-10 w-10 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAddLmfN2RBrNx3tpGwB7GoTSNp8G310JKvC_NRvfmR-gRgUfJyvK5cte4PogiOudScigLg_vKJMMX1BM5Mne4T-YWO1DSuKIjl9HMP5eNfvgkX9VS3NT6CQjd08-m5UJo45SimQWs3F9feP2SaGF7F-YcCxXQHpaGIc3_PAmGzK9W3EMQmul81-M9l5day5B8tUKQd3QLCNqfjsfnyCwB3HbMQH8oqQphvQ5jguFyaBN8kMT9TNezA">
+    <div class="flex flex-col"><span class="font-display font-bold text-base leading-tight text-white">Yayasan Masyarakat SM-3T Institute (MSI)</span><span class="text-xs text-gray-300 font-medium leading-tight">SIDamping PPG Guru Tertentu</span></div>
+    </div>
+    <p class="text-xs text-gray-400">Dikelola oleh Yayasan Masyarakat SM-3T Institute (MSI)</p>
+    </div>
+    <!-- Quick Links -->
+    <div class="lg:col-span-2 space-y-3">
+    <h3 class="font-semibold text-xs text-white">Tautan Cepat</h3>
+    <ul class="space-y-2 text-xs text-gray-400">
+    <li><a class="hover:text-white transition" href="#">Beranda</a></li>
+    <li><a class="hover:text-white transition" href="#services">Layanan</a></li>
+    <li><a class="hover:text-white transition" href="#portfolio">Program</a></li>
+    <li><a class="hover:text-white transition" href="#blog">Artikel</a></li>
+    </ul>
+    </div>
+    <!-- Support -->
+    <div class="lg:col-span-3 space-y-3">
+    <h3 class="font-semibold text-xs text-white">Dukungan</h3>
+    <ul class="space-y-2 text-xs text-gray-400">
+    <li><a class="hover:text-white transition" href="#">FAQ</a></li>
+    <li><a class="hover:text-white transition" href="#">Pusat Bantuan</a></li>
+    <li><a class="hover:text-white transition" href="#">Hubungi Kami</a></li>
+    <li><a class="hover:text-white transition" href="#">Kebijakan Privasi</a></li>
+    </ul>
+    </div>
+    <!-- Follow Us -->
+    <div class="lg:col-span-3 space-y-3">
+    <h3 class="font-semibold text-xs text-white">Ikuti Kami</h3>
+    <div class="flex items-center gap-3 text-gray-300">
+    <!-- YouTube -->
+    <a aria-label="YouTube" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition" href="#">
+    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.5 31.5 0 000 12a31.5 31.5 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.5 31.5 0 0024 12a31.5 31.5 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"></path></svg>
+    </a>
+    <!-- Instagram -->
+    <a aria-label="Instagram" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition" href="#">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="20" rx="5" width="20" x="2" y="2"></rect><circle cx="12" cy="12" r="4"></circle><path d="M17.5 6.5h.01"></path></svg>
+    </a>
+    <!-- X (Twitter) -->
+    <a aria-label="X" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition" href="#">
+    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.2 2H21l-6.5 7.4L22 22h-6l-4.7-6.2L5.8 22H3l7-8L2.5 2h6.1l4.3 5.7L18.2 2z"></path></svg>
+    </a>
+    <!-- LinkedIn -->
+    <a aria-label="LinkedIn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition" href="#">
+    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM3 8.98h4v12H3v-12zm7 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6.1v6.3h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7h-4v-12z"></path></svg>
+    </a>
+    </div>
+    </div>
+    </div>
+    <!-- Copyright -->
+    <div class="pt-6 text-center text-[11px] text-gray-500">© 2026 SIDamping PPG Guru Tertentu — Yayasan Masyarakat SM-3T Institute (MSI). Hak cipta dilindungi.</div>
+    </footer>
+    <!-- END: Footer -->
+    </div>
+    
+    
     </body></html>

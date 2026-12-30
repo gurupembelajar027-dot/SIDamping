@@ -80,3 +80,4 @@ html{scroll-behavior:smooth}
 .lp-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:#0B1437;color:#fff;border-radius:24px;padding:28px 32px}
 @media(max-width:900px){.lp-hero{grid-template-columns:1fr;padding:20px;gap:20px}#masukForm{order:-1}.lp-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.lp-grid,.lp-grid.dua{grid-template-columns:1fr}.lp-nav{gap:12px;padding:10px 16px}.lp-panel{padding:20px}}
+.duatabel{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:900px){.duatabel{grid-template-columns:1fr}}

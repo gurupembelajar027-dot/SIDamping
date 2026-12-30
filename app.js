@@ -4,7 +4,8 @@ let T=null,D=null,menu='Beranda',hal=1,cari='',status='',urut=['nama_peserta',1]
 const YA=['','Ya'],VAL=['','Menunggu Validasi','Tervalidasi'];
 /* [kolom, label, opsi]; tanpa opsi = teks */
 const MENU={
- Peserta:['Peserta PPG',[['kelompok','Kelompok'],['nik','NIK'],['nama_peserta','Nama'],['jk','JK',['L','P']],['asal_sekolah','Asal Sekolah'],['asal_kabupaten','Asal Kabupaten'],['bidang_studi','Bidang Studi'],['lptk_ppg','LPTK PPG'],['angkatan','Angkatan']]],
+ Peserta:['Peserta PPG',[['kelompok','Kelompok'],['nik','NIK'],['nama_peserta','Nama'],['jk','JK',['L','P']],['asal_sekolah','Asal Sekolah'],['asal_kabupaten','Asal Kabupaten'],['bidang_studi','Bidang Studi'],['lptk_ppg','LPTK PPG'],['angkatan','Angkatan'],['jenjang','Jenjang',['','PAUD','TK','SD','SMP','SMA','SMK','SLB']],['provinsi','Provinsi']]],
+ HasilUKPPPG:['Hasil UKPPPG',[['link_bukti_lulus','Link Bukti Kelulusan']]],
  Pendaftaran:['Pendaftaran PPG',[['status_ajuan','Status Ajuan',['Belum Disetujui','Disetujui','Ditolak']],['link_konfirmasi_lptk','Link Konfirmasi LPTK'],['link_bukti_disetujui','Link Bukti']]],
  LaporDiri:['Lapor Diri',[['status_lapor','Status',['Belum','Sudah']],['link_bukti','Link Bukti']]],
  Modul:['Ruang GTK',[1,2,3].flatMap(i=>[['jurnal_m'+i,'Jurnal M'+i,YA],['validasi_m'+i,'Validasi M'+i,VAL]])],
@@ -49,7 +50,7 @@ function simpanSesi(t){try{t?sessionStorage.setItem('sd_token',t):(sessionStorag
 function keluar(){if(T)call('logout',T).catch(()=>{});simpanSesi('');location.hash='';T=D=null;AKUN=[];$('#app').hidden=true;$('#login').hidden=false;$('#p').value='';$('#isi').innerHTML='';}
 function pindah(m){menu=m;hal=1;cari=status='';side.classList.remove('buka');render();}
 const aktif=()=>D.rows.filter(r=>!r.Peserta.deleted_at&&(!$('#fk').value||r.Peserta.kelompok===$('#fk').value)&&(!$('#fang').value||r.Peserta.angkatan===$('#fang').value));
-const IKON={Beranda:'house',Peserta:'users',Pendaftaran:'user-check',LaporDiri:'clipboard-check',Modul:'graduation-cap',UKPPPG:'list-checks',UKin:'file-text',UTBK:'monitor-check',Pengguna:'user-cog',Kelompok:'contact'};
+const IKON={Beranda:'house',Peserta:'users',Pendaftaran:'user-check',LaporDiri:'clipboard-check',Modul:'graduation-cap',UKPPPG:'list-checks',UKin:'file-text',UTBK:'monitor-check',HasilUKPPPG:'award',Pengguna:'user-cog',Kelompok:'contact'};
 const ikon=n=>`<i data-lucide="${n}"></i>`;
 function ic(){window.lucide&&lucide.createIcons();}
 function render(){
@@ -63,7 +64,7 @@ function beranda(){
  const rows=aktif(),n=rows.length,kel=D.kelompok.filter(k=>!$('#fk').value||k.kelompok===$('#fk').value);
  const unik=k=>new Set(kel.map(x=>x[k]).filter(Boolean)).size;
  const W=['#3B5BDB','#22B455','#8B3FE8','#FB9A0B','#1795A8','#DC2626','#DB2777','#64748B'];
- const K=[['Kelompok',kel.length,'Aktif pendampingan','users'],['Peserta',n,'Total terdaftar','graduation-cap'],['Pendamping',unik('nama_pendamping'),'Pendamping kelompok','user-check'],['Panitia',unik('nama_panitia'),'Tim pengelola','contact'],
+ const K=[['Kelompok',kel.length,'Aktif pendampingan','users'],['Peserta',n,'Total terdaftar','graduation-cap'],['Pendamping',new Set(kel.flatMap(x=>[x.nama_pendamping,x.nama_pendamping2]).filter(Boolean)).size,'Pendamping kelompok','user-check'],['Panitia',unik('nama_panitia'),'Tim pengelola','contact'],
   ...TAHAP.map(([l,f],i)=>{const j=rows.filter(f).length;return[l,j,`${persen(j,n)} dari ${n}`,['clipboard-check','book-open','list-checks','file-up','monitor-check'][i]];})];
  const rk=kel.map(k=>{const r=rows.filter(x=>x.Peserta.kelompok===k.kelompok),j=TAHAP.map(t=>r.filter(t[1]).length);
   return{k:k.kelompok,n:r.length,j,skor:r.length?j.reduce((a,b)=>a+b)*20/r.length:0};});
@@ -76,19 +77,22 @@ function beranda(){
  <section><div class="card"><h3>Tuntas Modul (8 Teratas)</h3><div class="donat"><canvas id="g3"></canvas></div></div>
  <div class="card"><h3>Teruskan kerja baik Anda!</h3><p>Pendampingan yang konsisten hari ini membantu peserta berhasil esok hari.</p></div>
  <button class="btn" onclick="pdfRekap()">${ikon('file-down')}Unduh PDF Rekap</button></section></div>`;
+ $('#isi').insertAdjacentHTML('beforeend',statWilayah(rows));ic();
  if(!window.Chart)return;
  const donat=(id,labels,data,warna)=>new Chart($(id),{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:warna}]},options:{animation:false,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right'}}}});
  charts=[donat('#g1',st.map((s,i)=>`${s}: ${js[i]}`),js,['#22B455','#FB9A0B','#DC2626']),
  new Chart($('#g2'),{type:'bar',data:{labels:TAHAP.map(t=>t[0]),datasets:[{data:TAHAP.map(t=>n?rows.filter(t[1]).length*100/n:0),backgroundColor:W,borderRadius:6}]},options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{max:100,beginAtZero:true}}}}),
  donat('#g3',[...rk].sort((a,b)=>b.j[1]-a.j[1]).slice(0,8).map(x=>`${x.k} (${persen(x.j[1],x.n)})`),[...rk].sort((a,b)=>b.j[1]-a.j[1]).slice(0,8).map(x=>x.j[1]),W)];
 }
+const IDENTITAS=['asal_sekolah','jenjang','asal_kabupaten','provinsi','angkatan'];
 function kolomMenu(){const id=['simpkb_id','SIMPKB ID'],kl=['kelompok','Kelompok'];
- return menu==='Peserta'?[kl,['nama_panitia','Panitia'],['nama_pendamping','Pendamping'],id,...MENU.Peserta[1].slice(1)]:[kl,id,['nama_peserta','Nama'],...MENU[menu][1]];}
-const nilai=(r,k)=>k==='nama_panitia'||k==='nama_pendamping'?(D.kelompok.find(g=>g.kelompok===r.Peserta.kelompok)||{})[k]||'':['simpkb_id','kelompok','nama_peserta'].includes(k)||menu==='Peserta'?r.Peserta[k]||'':r[menu][k]||(MENU[menu][1].find(f=>f[0]===k)[2]||[''])[0];
+ if(menu==='HasilUKPPPG')return[id,['nama_peserta','Nama Peserta'],['asal_sekolah','Asal Sekolah'],['jenjang','Jenjang'],['asal_kabupaten','Asal Kabupaten'],['provinsi','Provinsi'],['angkatan','Angkatan PPG'],...MENU[menu][1]];
+ return menu==='Peserta'?[kl,['nama_panitia','Panitia'],['nama_pendamping','Pendamping 1'],['nama_pendamping2','Pendamping 2'],id,...MENU.Peserta[1].slice(1)]:[kl,id,['nama_peserta','Nama'],...MENU[menu][1]];}
+const nilai=(r,k)=>k==='nama_panitia'||k==='nama_pendamping'||k==='nama_pendamping2'?(D.kelompok.find(g=>g.kelompok===r.Peserta.kelompok)||{})[k]||'':['simpkb_id','kelompok','nama_peserta'].includes(k)||menu==='Peserta'||menu==='HasilUKPPPG'&&IDENTITAS.includes(k)?r.Peserta[k]||'':(r[menu]||{})[k]||(MENU[menu][1].find(f=>f[0]===k)[2]||[''])[0];
 function tersaring(){
  const q=cari.toLowerCase(),utama=MENU[menu][1].find(f=>f[2]);
  let a=status==='Terhapus'?D.rows.filter(r=>r.Peserta.deleted_at):aktif();
- if(status&&status!=='Terhapus')a=a.filter(r=>(nilai(r,utama[0])||'Kosong')===status);
+ if(status&&status!=='Terhapus')a=a.filter(r=>utama?(nilai(r,utama[0])||'Kosong')===status:!!nilai(r,'link_bukti_lulus')===(status==='Ada Bukti'));
  return a.filter(r=>(r.Peserta.simpkb_id+' '+r.Peserta.nama_peserta).toLowerCase().includes(q))
   .sort((x,y)=>nilai(x,urut[0]).localeCompare(nilai(y,urut[0]),'id',{numeric:true})*urut[1]);
 }
@@ -101,11 +105,11 @@ function statMenu(){
  return S?`<div class="stat empat">${S.map(([l,f],i)=>kartu(l,h(f),persen(h(f),n),i,IKON[menu])).join('')}</div>`:'';
 }
 function halaman(){
- const opsi=MENU[menu][1].find(f=>f[2])[2].map(o=>o||'Kosong'),adm=menu==='Peserta'&&D.user.peran==='Admin';
+ const u=MENU[menu][1].find(f=>f[2]),opsi=u?u[2].map(o=>o||'Kosong'):['Ada Bukti','Belum Ada Bukti'],adm=menu==='Peserta'&&D.user.peran==='Admin';
  if(adm)opsi.push('Terhapus');
  $('#isi').innerHTML=`<div><h2>${MENU[menu][0]}</h2><small>Kelola data dan progres peserta pendampingan PPG</small></div><div id="sm">${statMenu()}</div><div class="card alat"><input id="q" placeholder="Cari Nama / SIMPKB ID" aria-label="Cari" value="${esc(cari)}">
  <select id="st" aria-label="Status"><option value="">Semua status</option>${opsi.map(o=>`<option ${o===status?'selected':''}>${o}</option>`).join('')}</select>
- ${menu==='Peserta'?`<button class="btn" onclick="edit()">${ikon('user-plus')}Tambah Peserta</button>`:''}${adm?`<button class="btn putih" onclick="formImpor()">${ikon('upload')}Impor</button><button class="btn putih" onclick="pindah('Kelompok')">${ikon('contact')}Panitia &amp; Pendamping</button><button class="btn putih" onclick="excelNik()">${ikon('key-round')}Excel NIK lengkap</button>`:''}<button class="btn putih" onclick="excel()">${ikon('sheet')}Excel</button><button class="btn putih" onclick="muat().catch(gagal)">${ikon('refresh-cw')}Segarkan</button></div><div id="tb"></div>`;
+ ${menu==='Peserta'?`<button class="btn" onclick="edit()">${ikon('user-plus')}Tambah Peserta</button>`:''}${adm?`<button class="btn putih" onclick="formImpor()">${ikon('upload')}Impor</button><button class="btn putih" onclick="pindah('Kelompok')">${ikon('contact')}Panitia &amp; Pendamping</button><button class="btn putih" onclick="excelNik()">${ikon('key-round')}Excel NIK lengkap</button>`:''}<button class="btn putih" onclick="excel()">${ikon('sheet')}Excel</button>${menu==='HasilUKPPPG'?`<button class="btn putih" onclick="pdfTabel()">${ikon('file-down')}PDF</button>`:''}<button class="btn putih" onclick="muat().catch(gagal)">${ikon('refresh-cw')}Segarkan</button></div><div id="tb"></div>`;
  $('#q').oninput=e=>{cari=e.target.value;hal=1;tabel();};$('#st').onchange=e=>{status=e.target.value;hal=1;tabel();};tabel();
 }
 const WARNA={Disetujui:'hijau',Sudah:'hijau',Tervalidasi:'hijau',Ditolak:'merahmuda',Belum:'kuning','Belum Disetujui':'kuning','Menunggu Validasi':'kuning'};
@@ -137,11 +141,11 @@ function halKelompok(){
  $('#isi').innerHTML=`<div><h2>Manajemen Kelompok</h2><small>${D.kelompok.length} dari 100 kelompok</small></div>
  <div class="card alat"><button class="btn" onclick="formKelompok()">${ikon('plus')}Tambah Kelompok</button>
  <input id="jml" type="number" min="1" max="100" placeholder="Contoh: 20" aria-label="Jumlah kelompok"><button class="btn ungu" onclick="buatBanyak()">Buat sampai nomor ini</button></div>
- <div class="card tabel"><table class="data"><thead><tr><th>Kelompok</th><th>Nama Panitia</th><th>Nama Pendamping</th><th>Peserta</th><th>Aksi</th></tr></thead><tbody>${D.kelompok.map((k,i)=>`<tr><td data-l="Kelompok"><span class="pil">${esc(k.kelompok)}</span></td><td data-l="Panitia">${esc(k.nama_panitia||'-')}</td><td data-l="Pendamping">${esc(k.nama_pendamping||'-')}</td><td data-l="Peserta">${jumlah[k.kelompok]||0}</td><td data-l="Aksi"><button class="ikon" aria-label="Edit" onclick="formKelompok(${i})">${ikon('pencil')}</button></td></tr>`).join('')}</tbody></table></div>`;
+ <div class="card tabel"><table class="data"><thead><tr><th>Kelompok</th><th>Nama Panitia</th><th>Pendamping 1</th><th>Pendamping 2</th><th>Peserta</th><th>Aksi</th></tr></thead><tbody>${D.kelompok.map((k,i)=>`<tr><td data-l="Kelompok"><span class="pil">${esc(k.kelompok)}</span></td><td data-l="Panitia">${esc(k.nama_panitia||'-')}</td><td data-l="Pendamping">${esc(k.nama_pendamping||'-')}</td><td data-l="Pendamping 2">${esc(k.nama_pendamping2||'-')}</td><td data-l="Peserta">${jumlah[k.kelompok]||0}</td><td data-l="Aksi"><button class="ikon" aria-label="Edit" onclick="formKelompok(${i})">${ikon('pencil')}</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function formKelompok(i){
  const g=D.kelompok[i];let n=1;while(D.kelompok.some(k=>k.kelompok==='Kelompok '+n))n++;
- dlg.innerHTML=`<form id="fg"><h3>${g?'Edit':'Tambah'} Kelompok</h3><label>Nama kelompok<input name="kelompok" required value="${esc(g?g.kelompok:'Kelompok '+n)}" ${g?'readonly':''}></label><label>Nama Panitia<input name="nama_panitia" value="${esc(g?g.nama_panitia:'')}"></label><label>Nama Pendamping<input name="nama_pendamping" value="${esc(g?g.nama_pendamping:'')}"></label><button class="btn">Simpan</button> <button type="button" class="btn merah" onclick="dlg.close()">Batal</button></form>`;
+ dlg.innerHTML=`<form id="fg"><h3>${g?'Edit':'Tambah'} Kelompok</h3><label>Nama kelompok<input name="kelompok" required value="${esc(g?g.kelompok:'Kelompok '+n)}" ${g?'readonly':''}></label><label>Nama Panitia<input name="nama_panitia" value="${esc(g?g.nama_panitia:'')}"></label><label>Nama Pendamping 1<input name="nama_pendamping" value="${esc(g?g.nama_pendamping:'')}"></label><label>Nama Pendamping 2<input name="nama_pendamping2" value="${esc(g?g.nama_pendamping2:'')}"></label><button class="btn">Simpan</button> <button type="button" class="btn merah" onclick="dlg.close()">Batal</button></form>`;
  dlg.showModal();
  $('#fg').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
   if(!g&&D.kelompok.some(k=>k.kelompok.toLowerCase()===d.kelompok.trim().toLowerCase()))return toast('Nama kelompok sudah ada');
@@ -201,12 +205,12 @@ function formAkun(){
  $('#fa').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),b=e.submitter;b.disabled=true;
   try{const pw=await call('tambahPengguna',T,d);dlg.close();tampilSandi(d.username,pw);pengguna();}catch(x){b.disabled=false;alert(x.message);}};
 }
-const KOL=['simpkb_id','kelompok','nik','nama_peserta','jk','asal_sekolah','asal_kabupaten','bidang_studi','lptk_ppg','angkatan'];
+const KOL=['simpkb_id','kelompok','nik','nama_peserta','jk','asal_sekolah','asal_kabupaten','bidang_studi','lptk_ppg','angkatan','jenjang','provinsi'];
 let IMPOR=[];
 function templat(){
  const ws=XLSX.utils.aoa_to_sheet([KOL]);
  for(let r=1;r<=500;r++)[0,2,9].forEach(c=>ws[XLSX.utils.encode_cell({r,c})]={t:'s',v:'',z:'@'});
- ws['!ref']='A1:J501';const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Peserta');XLSX.writeFile(wb,'Template_Peserta.xlsx');
+ ws['!ref']='A1:L501';const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Peserta');XLSX.writeFile(wb,'Template_Peserta.xlsx');
 }
 function formImpor(){
  IMPOR=[];
@@ -220,7 +224,7 @@ async function pratinjau(f){
  IMPOR=[];
  data.forEach((x,i)=>{
   if(KOL.every(k=>String(x[k]??'').trim()===''))return;
-  const o={};KOL.forEach(k=>o[k]=String(x[k]??'').trim());o.jk=o.jk.toUpperCase();
+  const o={};KOL.forEach(k=>o[k]=String(x[k]??'').trim());o.jk=o.jk.toUpperCase();o.jenjang=o.jenjang.toUpperCase();
   const e=!o.simpkb_id?'SIMPKB ID kosong':ada.has(o.simpkb_id)?'SIMPKB ID ganda':!kel.has(o.kelompok)?'Kelompok tidak ada':typeof x.nik==='number'?'NIK bukan teks':!/^\d{16}$/.test(o.nik)?'NIK bukan 16 digit':!o.nama_peserta?'Nama kosong':!['L','P'].includes(o.jk)?'JK harus L/P':'';
   if(e)salah.push(`Baris ${i+2}: ${e}`);else{ada.add(o.simpkb_id);IMPOR.push(o);}
  });
@@ -232,13 +236,29 @@ async function impor(){
  try{const r=await call('imporPeserta',T,IMPOR);dlg.close();toast(`${r.masuk} masuk, ${r.lewat} dilewati`);await muat();}catch(e){dlg.close();gagal(e);}
 }
 
+function statWilayah(rows){
+ const kunci=s=>String(s||'').trim().toLowerCase(),kab={},jen={};
+ rows.forEach(r=>{const p=r.Peserta,k=kunci(p.asal_kabupaten);
+  (kab[k]=kab[k]||{l:String(p.asal_kabupaten||'').trim()||'Belum diisi',n:0}).n++;
+  if(kunci(p.asal_sekolah)){const j=String(p.jenjang||'').trim().toUpperCase()||'Belum diisi';(jen[j]=jen[j]||new Set()).add(kunci(p.asal_sekolah)+'|'+k);}});
+ const tabel=(judul,h1,h2,isi)=>`<div class="card tabel" style="max-height:420px;overflow:auto"><h3 style="padding:16px 16px 0">${judul}</h3><table><tr><th>${h1}</th><th>${h2}</th></tr>${isi.map(([l,n])=>`<tr><td>${esc(l)}</td><td>${n}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${isi.reduce((a,x)=>a+x[1],0)}</b></td></tr></table></div>`;
+ return `<div class="duatabel">${tabel('Jumlah peserta tiap kabupaten','Kabupaten','Peserta',Object.values(kab).map(x=>[x.l,x.n]).sort((a,b)=>b[1]-a[1]))}${tabel('Jumlah sekolah tiap jenjang','Jenjang','Sekolah',Object.entries(jen).map(([l,s])=>[l,s.size]).sort((a,b)=>b[1]-a[1]))}</div>`;
+}
+function pdfTabel(){
+ if(!window.jspdf)return toast('Pustaka PDF belum termuat. Muat ulang halaman.');
+ const K=kolomMenu(),doc=new jspdf.jsPDF({orientation:'landscape'});
+ doc.setFontSize(14);doc.text('HASIL UKPPPG',148.5,14,{align:'center'});
+ doc.autoTable({startY:20,theme:'grid',head:[['No',...K.map(k=>k[1])]],body:tersaring().map((r,i)=>[i+1,...K.map(k=>nilai(r,k[0])||'-')]),styles:{fontSize:8,overflow:'linebreak'},headStyles:{fillColor:[17,27,78]},columnStyles:{9:{cellWidth:55}}});
+ doc.save('Hasil_UKPPPG_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
 function pdfRekap(){
  if(!window.jspdf)return toast('Pustaka PDF belum termuat. Muat ulang halaman.');
  const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
  const rows=aktif(),kel=D.kelompok.filter(k=>!$('#fk').value||k.kelompok===$('#fk').value);
  const sel=(n,t)=>`${n} (${persen(n,t)})`;
  const body=kel.map(k=>{const r=rows.filter(x=>x.Peserta.kelompok===k.kelompok);
-  return[k.kelompok,k.nama_pendamping,r.length,...TAHAP.map(t=>sel(r.filter(t[1]).length,r.length)),''];});
+  return[k.kelompok,[k.nama_pendamping,k.nama_pendamping2].filter(Boolean).join('\n'),r.length,...TAHAP.map(t=>sel(r.filter(t[1]).length,r.length)),''];});
  const tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  doc.setFontSize(14);doc.text('REKAP PENDAMPINGAN PPG GURU TERTENTU - MSI',148.5,15,{align:'center'});
  doc.setFontSize(10);doc.text(`Tanggal cetak: ${tgl}    Angkatan: ${$('#fang').value||'Semua'}    Dicetak oleh: ${D.user.nama}`,14,23);

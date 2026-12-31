@@ -62,3 +62,14 @@ select.pil{min-height:32px;border:0}td{white-space:nowrap}td a{color:#2563EB;dis
 
 
 .duatabel{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:900px){.duatabel{grid-template-columns:1fr}}
+
+/* tabel rapat 10pt + zoom */
+.tabel table{font-size:10pt;zoom:var(--z,1)}
+.tabel th,.tabel td{padding:4px 6px;white-space:normal;vertical-align:middle}
+.tabel .pil{font-size:9pt;padding:1px 6px}
+.tabel select.pil{min-height:28px;padding:0 2px}
+.tabel input[type=checkbox]{width:18px;min-height:18px}
+.tabel .ikon{width:28px;min-height:28px;padding:0}
+.zum{display:flex}.zum button{border:1px solid #CBD2E0;background:#fff;color:#111B4E;min-width:40px;cursor:pointer;border-radius:0}
+.zum button:first-child{border-radius:8px 0 0 8px}.zum button:last-child{border-radius:0 8px 8px 0}
+@media print{.zum{display:none}.tabel table{zoom:1}}

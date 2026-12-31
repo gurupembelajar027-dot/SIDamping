@@ -297,3 +297,12 @@ if(T){
  muat().catch(gagal);
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+
+/* zoom tabel 60%-150%, diingat di perangkat ini */
+let Z=100;try{Z=+localStorage.getItem('sd_zoom')||100;}catch(e){}
+function zum(a){
+ Z=a?Math.min(150,Math.max(60,Z+a*10)):100;
+ document.documentElement.style.setProperty('--z',Z/100);$('#zv').textContent=Z+'%';
+ try{localStorage.setItem('sd_zoom',Z);}catch(e){}
+}
+document.documentElement.style.setProperty('--z',Z/100);$('#zv').textContent=Z+'%';

@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),side=$('#side');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let T=null,D=null,menu='Beranda',hal=1,cari='',status='',urut=['nama_peserta',1],charts=[],antre=Promise.resolve();
+let T=null,D=null,menu='Beranda',hal=1,cari='',status='',urut=['kelompok',1],charts=[],antre=Promise.resolve();
 const YA=['','Ya'],VAL=['','Menunggu Validasi','Tervalidasi'];
 /* [kolom, label, opsi]; tanpa opsi = teks */
 const MENU={
@@ -48,7 +48,7 @@ function tampil(){
 }
 function simpanSesi(t){try{t?sessionStorage.setItem('sd_token',t):(sessionStorage.removeItem('sd_token'),sessionStorage.removeItem('sd_data'));}catch(e){}}
 function keluar(){if(T)call('logout',T).catch(()=>{});simpanSesi('');location.hash='';T=D=null;AKUN=[];$('#app').hidden=true;$('#login').hidden=false;$('#p').value='';$('#isi').innerHTML='';}
-function pindah(m){menu=m;hal=1;cari=status='';side.classList.remove('buka');render();}
+function pindah(m){menu=m;hal=1;cari=status='';urut=['kelompok',1];side.classList.remove('buka');render();}
 const aktif=()=>D.rows.filter(r=>!r.Peserta.deleted_at&&(!$('#fk').value||r.Peserta.kelompok===$('#fk').value)&&(!$('#fang').value||r.Peserta.angkatan===$('#fang').value));
 const IKON={Beranda:'house',Peserta:'users',Pendaftaran:'user-check',LaporDiri:'clipboard-check',Modul:'graduation-cap',UKPPPG:'list-checks',UKin:'file-text',UTBK:'monitor-check',HasilUKPPPG:'award',Pengguna:'user-cog',Kelompok:'contact'};
 const ikon=n=>`<i data-lucide="${n}"></i>`;
@@ -94,7 +94,7 @@ function tersaring(){
  let a=status==='Terhapus'?D.rows.filter(r=>r.Peserta.deleted_at):aktif();
  if(status&&status!=='Terhapus')a=a.filter(r=>utama?(nilai(r,utama[0])||'Kosong')===status:!!nilai(r,'link_bukti_lulus')===(status==='Ada Bukti'));
  return a.filter(r=>(r.Peserta.simpkb_id+' '+r.Peserta.nama_peserta).toLowerCase().includes(q))
-  .sort((x,y)=>nilai(x,urut[0]).localeCompare(nilai(y,urut[0]),'id',{numeric:true})*urut[1]);
+  .sort((x,y)=>nilai(x,urut[0]).localeCompare(nilai(y,urut[0]),'id',{numeric:true})*urut[1]||x.Peserta.kelompok.localeCompare(y.Peserta.kelompok,'id',{numeric:true})||x.Peserta.nama_peserta.localeCompare(y.Peserta.nama_peserta,'id'));
 }
 function statMenu(){
  const a=aktif(),n=a.length,h=f=>a.filter(f).length;
